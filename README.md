@@ -31,15 +31,12 @@ In Namecheap → Domain List → **Manage** → **Advanced DNS**, add:
 | A | `@` | `185.199.109.153` | Automatic |
 | A | `@` | `185.199.110.153` | Automatic |
 | A | `@` | `185.199.111.153` | Automatic |
-| CNAME | `www` | `<github-user>.github.io` | Automatic |
+| CNAME | `www` | `bjholmes23.github.io` | Automatic |
 
-Replace `<github-user>` with the GitHub username/org that owns this repo (shown in the Pages settings after first deploy).
+Repo: https://github.com/bjholmes23/cocobolotreefarm-static  
+Pages is already enabled (GitHub Actions) with custom domain `cocobolotreefarm.com`. After DNS propagates, turn on **Enforce HTTPS** in Settings → Pages.
 
-Also ensure the repo has:
-
-- `site/CNAME` containing `cocobolotreefarm.com` (written by the build)
-- GitHub → Settings → Pages → Custom domain: `cocobolotreefarm.com`
-- Enforce HTTPS once DNS has propagated
+Until the A/CNAME records above exist at Namecheap, the custom domain will not resolve (there are currently **no** web DNS records — only MX for email).
 
 ## Success checks
 

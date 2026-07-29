@@ -142,11 +142,37 @@ def excerpt(text: str | None, length: int = 280) -> str:
     return cut + "…"
 
 
-def rewrite_cms_html(body: str | None, root: str) -> str:
+def rewrite_emails(text: str, replacement: str = "b.holmes@cocobolotreefarm.com") -> str:
+    """Normalize @cocobolotreefarm.com addresses. Always keep info@ unless replacement is info@."""
+    if not text:
+        return text
+
+    def sub(match: re.Match) -> str:
+        addr = match.group(0)
+        if replacement.lower() == "info@cocobolotreefarm.com":
+            return "info@cocobolotreefarm.com"
+        if addr.lower() == "info@cocobolotreefarm.com":
+            return "info@cocobolotreefarm.com"
+        return replacement
+
+    return re.sub(
+        r"[A-Za-z0-9._%+\-]+@cocobolotreefarm\.com",
+        sub,
+        text,
+        flags=re.I,
+    )
+
+
+def rewrite_cms_html(
+    body: str | None,
+    root: str,
+    email: str = "b.holmes@cocobolotreefarm.com",
+) -> str:
     if not body:
         return ""
     # Fix escaped quotes from SQL / CKEditor
     body = body.replace('\\"', '"')
+    body = rewrite_emails(body, email)
     # Common Rails upload / image paths inside CMS HTML
     body = re.sub(
         r'(src|href)=(["\'])/uploads/',
@@ -406,12 +432,23 @@ def main():
     print(f"Plants included: {len(plants)}")
 
     # Home sliders
+    deanpost_by_id = {str(d["id"]): d for d in deanposts}
     slider_items = []
     for s in sorted(sliders, key=lambda x: int(x.get("position") or 0)):
         sid = str(s["id"])
         filename = s.get("picture")
         src_dir = UPLOADS / "home_slider" / "picture" / sid
         src = find_variant(src_dir, filename or "", ["homeslider_", "medium_", "slider_", ""])
+        # Fall back to linked Dean's Corner / promotion post image when slider has none
+        if not src and s.get("deanpost_id"):
+            dp = deanpost_by_id.get(str(s["deanpost_id"]))
+            if dp and dp.get("picture"):
+                src_dir = UPLOADS / "deanpost" / "picture" / str(dp["id"])
+                src = find_variant(
+                    src_dir,
+                    dp["picture"],
+                    ["homeslider_", "medium_", "slider_", ""],
+                )
         image_rel = None
         if src:
             out = IMG_OUT / "uploads" / "home_slider" / sid / f"slide_{sid}.jpg"
@@ -423,7 +460,13 @@ def main():
         if href.startswith("/plants/categories/"):
             slug = href.rstrip("/").split("/")[-1]
             href = f"/plants/categories/{slug}/index.html"
-        elif href.startswith("/deanposts/") or href.startswith("/deanscorner"):
+        elif href.startswith("/deanposts/"):
+            dp = deanpost_by_id.get(href.rstrip("/").split("/")[-1])
+            if dp and dp.get("heading"):
+                href = f"/deanscorner/{slugify(dp['heading'])}/index.html"
+            else:
+                href = "/deanscorner/index.html"
+        elif href.startswith("/deanscorner"):
             href = "/deanscorner/index.html"
         elif href.startswith("/plants/") and href.count("/") >= 2:
             slug = href.rstrip("/").split("/")[-1]
@@ -470,8 +513,7 @@ def main():
             )
         return items
 
-    deans = process_posts("deanscorner")
-    portfolio = process_posts("portfolio")
+    deans = process_posts("deanscorner") + process_posts("portfolio")
     promotions = process_posts("promotion")
 
     env = Environment(
@@ -492,26 +534,27 @@ def main():
         path = SITE / rel
         path.parent.mkdir(parents=True, exist_ok=True)
         root = depth_root(Path(rel))
+        email = ctx.pop("contact_email", "b.holmes@cocobolotreefarm.com")
         # rewrite CMS bodies with correct relative root
         for key in ("page_header", "side", "main", "intro", "home_sidebar"):
             if key in ctx and isinstance(ctx[key], str):
-                ctx[key] = rewrite_cms_html(ctx[key], root)
+                ctx[key] = rewrite_cms_html(ctx[key], root, email=email)
         # plant description already stored — re-root on plant pages
         if "tree" in ctx and ctx["tree"]:
             tree = dict(ctx["tree"])
             for k in ("description", "care", "leaf_desc", "flower_desc", "fruit_desc", "precautions"):
                 if tree.get(k):
-                    tree[k] = rewrite_cms_html(tree[k], root)
+                    tree[k] = rewrite_cms_html(tree[k], root, email=email)
             ctx["tree"] = tree
         if "post" in ctx and ctx["post"]:
             post = dict(ctx["post"])
-            post["body"] = rewrite_cms_html(post.get("body"), root)
+            post["body"] = rewrite_cms_html(post.get("body"), root, email=email)
             ctx["post"] = post
         if "posts" in ctx:
             fixed = []
             for p in ctx["posts"]:
                 q = dict(p)
-                q["body"] = rewrite_cms_html(q.get("body"), root)
+                q["body"] = rewrite_cms_html(q.get("body"), root, email=email)
                 fixed.append(q)
             ctx["posts"] = fixed
         # fix slider hrefs to be relative
@@ -549,6 +592,7 @@ def main():
         page_header=body_of("about_opening"),
         side=body_of("about_side"),
         main=body_of("about_second"),
+        contact_email="info@cocobolotreefarm.com",
     )
     render(
         "contact.html",
@@ -590,19 +634,16 @@ def main():
         )
 
     section_meta = [
-        ("deanscorner", "Dean's Corner", "deanpost_deanscorner", "deanpost_leftside", deans),
-        ("portfolio", "Portfolio", "deanpost_portfolio", "deanpost_leftside", portfolio),
-        ("promotions", "Promotions", "deanpost_promotion", "deanpost_leftside", promotions),
+        ("deanscorner", "Dean's Corner", "deanpost_deanscorner", deans),
+        ("promotions", "Promotions", "deanpost_promotion", promotions),
     ]
-    for dirname, title, intro_key, side_key, posts in section_meta:
+    for dirname, title, intro_key, posts in section_meta:
         render(
             "posts.html",
             f"{dirname}/index.html",
             title=title,
             section_title=title,
             page_header=body_of("deanpost_header"),
-            intro=body_of(intro_key),
-            side=body_of(side_key) or body_of("deanpost_sidebar3"),
             posts=posts,
             post_dir=dirname,
         )
