@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if title %}{{ title }} | {% endif %}Cocobolo Tree Farm</title>
+  <meta name="description" content="{{ description | default('Costa Rica\'s premier tree and plant nursery in Guanacaste.') }}">
+  <link rel="stylesheet" href="{{ root }}/assets/css/site.css">
+  <link rel="icon" href="{{ root }}/assets/images/layout/CTF_Logo.png">
+</head>
+<body>
+  <div class="site-wrap">
+    <div class="brand-bar">
+      <a href="{{ root }}/index.html">
+        <img class="logo" src="{{ root }}/assets/images/layout/CTF_Logo.png" alt="Cocobolo Tree Farm">
+      </a>
+    </div>
+
+    {% if page_header %}
+    <div class="page-header-block ck-content">
+      {{ page_header | safe }}
+    </div>
+    {% endif %}
+
+    <nav class="menu-bar" aria-label="Main">
+      <img class="branch" src="{{ root }}/assets/images/layout/buttons/Horizontal-Branch.png" alt="">
+      <a href="{{ root }}/index.html"><img class="btn-img" src="{{ root }}/assets/images/layout/buttons/home_button.png" alt="Home"></a>
+      <a href="{{ root }}/about/index.html"><img class="btn-img" src="{{ root }}/assets/images/layout/buttons/about_button.png" alt="About"></a>
+      <a href="{{ root }}/plants/index.html"><img class="btn-img" src="{{ root }}/assets/images/layout/buttons/plants_button.png" alt="Plants"></a>
+      <a href="{{ root }}/contact/index.html"><img class="btn-img" src="{{ root }}/assets/images/layout/buttons/contact_.png" alt="Contact"></a>
+      <div class="dropdown">
+        <a href="{{ root }}/deanscorner/index.html" aria-haspopup="true">
+          <img class="btn-img" src="{{ root }}/assets/images/layout/buttons/posts_button.png" alt="Posts">
+        </a>
+        <ul class="dropdown-menu" role="menu">
+          <li><a href="{{ root }}/portfolio/index.html">Portfolio</a></li>
+          <li><a href="{{ root }}/promotions/index.html">Promotions</a></li>
+          <li><a href="{{ root }}/deanscorner/index.html">Dean's Corner</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <main>
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+      <small><a href="https://cocobolotreefarm.com">cocobolotreefarm.com</a> — Guanacaste, Costa Rica</small>
+      <nav>
+        <a href="{{ root }}/about/index.html">About</a>
+        <a href="{{ root }}/contact/index.html">Contact</a>
+        <a href="{{ root }}/plants/index.html">Plants</a>
+      </nav>
+    </footer>
+  </div>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

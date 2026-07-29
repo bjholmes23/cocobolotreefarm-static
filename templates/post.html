@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="breadcrumb">
+  <a href="{{ root }}/{{ post_dir }}/index.html">{{ section_title }}</a> &gt; {{ post.heading }}
+</p>
+<article class="panel">
+  <h1>{{ post.heading }}</h1>
+  {% if post.image %}
+  <p><img src="{{ root }}/{{ post.image }}" alt="{{ post.heading }}" style="max-width:100%;border:2px solid #000;border-radius:4px"></p>
+  {% endif %}
+  <div class="ck-content">{{ post.body | safe }}</div>
+</article>
+{% endblock %}

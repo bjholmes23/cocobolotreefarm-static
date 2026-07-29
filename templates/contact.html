@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="layout-two">
+  <aside class="sidebar ck-content">{{ side | safe }}</aside>
+  <div class="main-col panel">
+    <div class="ck-content">{{ main | safe }}</div>
+    <iframe class="map-frame" title="Cocobolo Tree Farm map" loading="lazy"
+      src="https://maps.google.com/maps?q=10.538762,-85.344114&hl=en&z=10&output=embed"></iframe>
+    <div class="contact-cta">
+      <a href="mailto:info@cocobolotreefarm.com">Send us an email</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

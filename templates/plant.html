@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="breadcrumb">
+  <a href="{{ root }}/plants/index.html">Plants</a>
+  {% if tree.category %}
+  &gt; <a href="{{ root }}/plants/categories/{{ tree.category.slug }}/index.html">{{ tree.category.name }}</a>
+  {% endif %}
+  &gt; {{ tree.name }}
+</p>
+
+<article class="plant-shell">
+  <header class="plant-header">
+    <div>
+      <h1>{{ tree.name }}</h1>
+      {% if tree.botanical %}<div class="secondary">{{ tree.botanical }}</div>{% endif %}
+    </div>
+    <div class="secondary">
+      {% if tree.speciesES %}{{ tree.speciesES }}{% endif %}
+      {% if tree.category %}<div>{{ tree.category.name }}</div>{% endif %}
+    </div>
+  </header>
+
+  <div class="plant-body-grid">
+    <div class="plant-copy">
+      {% if tree.description %}
+      <div class="description ck-content">{{ tree.description | safe }}</div>
+      {% endif %}
+
+      <table class="char-table">
+        {% if tree.familyEN %}<tr><td class="label">Family</td><td class="value">{{ tree.familyEN }}{% if tree.familyLN %} (<em>{{ tree.familyLN }}</em>){% endif %}</td></tr>{% endif %}
+        {% if tree.genusEN %}<tr><td class="label">Genus</td><td class="value">{{ tree.genusEN }}</td></tr>{% endif %}
+        {% if tree.bloomColor %}<tr><td class="label">Bloom color</td><td class="value">{{ tree.bloomColor }}</td></tr>{% endif %}
+        {% if tree.shape %}<tr><td class="label">Shape</td><td class="value">{{ tree.shape }}</td></tr>{% endif %}
+        {% if tree.foliage %}<tr><td class="label">Foliage</td><td class="value">{{ tree.foliage }}</td></tr>{% endif %}
+        {% if tree.height_display %}<tr><td class="label">Mature height</td><td class="value">{{ tree.height_display }}</td></tr>{% endif %}
+        {% if tree.spread_display %}<tr><td class="label">Mature spread</td><td class="value">{{ tree.spread_display }}</td></tr>{% endif %}
+      </table>
+
+      {% if tree.care %}
+      <h3>Care</h3>
+      <div class="ck-content">{{ tree.care | safe }}</div>
+      {% endif %}
+      {% if tree.leaf_desc %}
+      <h3>Leaves</h3>
+      <div class="ck-content">{{ tree.leaf_desc | safe }}</div>
+      {% endif %}
+      {% if tree.flower_desc %}
+      <h3>Flowers</h3>
+      <div class="ck-content">{{ tree.flower_desc | safe }}</div>
+      {% endif %}
+      {% if tree.fruit_desc %}
+      <h3>Fruit</h3>
+      <div class="ck-content">{{ tree.fruit_desc | safe }}</div>
+      {% endif %}
+      {% if tree.precautions %}
+      <h3>Precautions</h3>
+      <div class="ck-content">{{ tree.precautions | safe }}</div>
+      {% endif %}
+    </div>
+
+    <div class="plant-gallery">
+      {% for img in tree.images %}
+      <a href="{{ root }}/{{ img.medium }}" target="_blank" rel="noopener">
+        <img src="{{ root }}/{{ img.thumb }}" alt="{{ img.title or tree.name }}" loading="lazy">
+      </a>
+      {% else %}
+      <img src="{{ root }}/assets/images/layout/CTF_Logo.png" alt="{{ tree.name }}">
+      {% endfor %}
+    </div>
+  </div>
+</article>
+{% endblock %}

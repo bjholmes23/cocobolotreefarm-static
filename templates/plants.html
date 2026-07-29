@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="layout-two">
+  <aside class="sidebar">
+    <div class="categories">
+      <h4>Categories</h4>
+      <a href="{{ root }}/plants/index.html"{% if not current_category %} style="font-weight:bold"{% endif %}>All</a>
+      {% for cat in categories %}
+        | <a href="{{ root }}/plants/categories/{{ cat.slug }}/index.html"{% if current_category and current_category.id == cat.id %} style="font-weight:bold"{% endif %}>{{ cat.name }}</a>
+      {% endfor %}
+    </div>
+    <div class="ck-content">{{ side | safe }}</div>
+  </aside>
+  <div class="main-col panel">
+    <h1 class="collection-header">{% if current_category %}{{ current_category.name }}{% else %}Plants{% endif %}</h1>
+    <em>{{ plants|length }} plant{{ 's' if plants|length != 1 else '' }} found.</em>
+    <hr>
+    <div class="plant-list">
+      {% for tree in plants %}
+      <div class="tree-row">
+        <a href="{{ root }}/plants/{{ tree.slug }}/index.html">
+          {% if tree.thumb %}
+          <img class="thumb" src="{{ root }}/{{ tree.thumb }}" alt="{{ tree.name }}">
+          {% else %}
+          <img class="thumb" src="{{ root }}/assets/images/layout/CTF_Logo.png" alt="">
+          {% endif %}
+        </a>
+        <div class="meta">
+          <strong>
+            {% if tree.speciesES %}<a class="nombre" href="{{ root }}/plants/{{ tree.slug }}/index.html">{{ tree.speciesES }}</a> | {% endif %}
+            <a class="name" href="{{ root }}/plants/{{ tree.slug }}/index.html">{{ tree.name }}</a>
+            {% if tree.botanical %} | <a class="botanical" href="{{ root }}/plants/{{ tree.slug }}/index.html"><em>{{ tree.botanical }}</em></a>{% endif %}
+          </strong>
+          <div class="excerpt">{{ tree.excerpt }}</div>
+        </div>
+      </div>
+      {% else %}
+      <p>No plants in this category yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

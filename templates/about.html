@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="layout-two">
+  <aside class="sidebar ck-content">{{ side | safe }}</aside>
+  <div class="main-col panel ck-content">{{ main | safe }}</div>
+</div>
+{% endblock %}

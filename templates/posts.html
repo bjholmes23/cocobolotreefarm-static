@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="layout-two">
+  <aside class="sidebar ck-content">{{ side | safe }}</aside>
+  <div class="main-col panel">
+    <h1 class="collection-header">{{ section_title }}</h1>
+    {% if intro %}
+    <div class="ck-content">{{ intro | safe }}</div>
+    <hr>
+    {% endif %}
+    {% for post in posts %}
+    <article class="post-card">
+      {% if post.image %}
+      <a href="{{ root }}/{{ post_dir }}/{{ post.slug }}/index.html">
+        <img src="{{ root }}/{{ post.image }}" alt="{{ post.heading }}">
+      </a>
+      {% else %}
+      <div></div>
+      {% endif %}
+      <div>
+        <h2><a href="{{ root }}/{{ post_dir }}/{{ post.slug }}/index.html">{{ post.heading }}</a></h2>
+        <div class="excerpt">{{ post.excerpt }}</div>
+      </div>
+    </article>
+    {% else %}
+    <p>No posts yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
