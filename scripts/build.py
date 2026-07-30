@@ -334,7 +334,7 @@ def main():
 
     print("Preparing site directories…")
     # keep css; wipe generated html/images except css
-    for sub in ["plants", "about", "contact", "deanscorner", "portfolio", "promotions"]:
+    for sub in ["plants", "about", "contact", "deanscorner", "portfolio", "promotions", "archive"]:
         d = SITE / sub
         if d.exists():
             shutil.rmtree(d)
@@ -648,7 +648,8 @@ def main():
 
     section_meta = [
         ("deanscorner", "Dean's Corner", "deanpost_deanscorner", deans),
-        ("promotions", "Promotions", "deanpost_promotion", promotions),
+        # Old sales / holiday posts kept for history but not linked in main nav
+        ("archive", "Archive", "deanpost_promotion", promotions),
     ]
     for dirname, title, intro_key, posts in section_meta:
         render(
