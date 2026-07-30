@@ -585,12 +585,25 @@ def main():
         home_sidebar=body_of("home_sidebar"),
         sliders=slider_items,
     )
+    # Force About sidebar portraits to stack name under photo (CKEditor put them inline)
+    about_side = body_of("about_side")
+    about_side = re.sub(
+        r'(<img[^>]+content__DSC2687\.jpg[^>]*/>)\s*(<span)',
+        r'\1<br/>\2',
+        about_side,
+        count=1,
+        flags=re.I,
+    )
+    about_side = about_side.replace(
+        "<strong>Dean </strong></span><span style=\"font-size:14px\"><strong>Holmes-</strong></span>ASLA President&nbsp;</span>",
+        "<strong>Dean Holmes</strong> — ASLA President</span></span>",
+    )
     render(
         "about.html",
         "about/index.html",
         title="About Us",
         page_header=body_of("about_opening"),
-        side=body_of("about_side"),
+        side=about_side,
         main=body_of("about_second"),
         contact_email="info@cocobolotreefarm.com",
     )
@@ -661,6 +674,25 @@ def main():
     # GitHub Pages custom domain
     (SITE / "CNAME").write_text("cocobolotreefarm.com\n", encoding="utf-8")
     (SITE / ".nojekyll").write_text("", encoding="utf-8")
+
+    # Copy any CMS-referenced uploads (e.g. About sidebar portraits) still missing
+    copied = 0
+    for html_path in SITE.rglob("*.html"):
+        text = html_path.read_text(encoding="utf-8", errors="ignore")
+        for rel in re.findall(r'(?:src|href)=["\'](?:\./|\.\./)*(assets/images/uploads/[^"\']+)', text):
+            dest = SITE / rel
+            if dest.exists():
+                continue
+            # Map assets/images/uploads/X -> Rails public/uploads/X
+            src = UPLOADS / rel.split("assets/images/uploads/", 1)[1]
+            if src.exists():
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                optimize_copy(src, dest, max_edge=900)
+                copied += 1
+            else:
+                print(f"  missing upload: {src}")
+    if copied:
+        print(f"Copied {copied} CMS upload assets")
 
     # size report
     total = sum(f.stat().st_size for f in SITE.rglob("*") if f.is_file())

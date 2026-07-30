@@ -242,7 +242,19 @@ img {
 }
 
 .sidebar img {
+  display: block !important;
+  margin: 0 auto 8px;
+  max-width: 100%;
+  height: auto !important;
   border-radius: 4px;
+}
+
+.sidebar p {
+  text-align: center;
+}
+
+.sidebar p > span {
+  display: block;
 }
 
 .main-col {
